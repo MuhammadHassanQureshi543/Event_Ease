@@ -31,7 +31,15 @@ Then open the address shown in the terminal.
 
 ## How AI tools assisted
 
-The initial code was generated with Claude (Anthropic).
+The code in this repository was generated with Claude (Anthropic), not Microsoft Copilot.
+
+| Step | How Claude assisted |
+|---|---|
+| Event Card | Created the component with name, date and location fields, two-way binding and a live preview while editing. |
+| Routing and debugging | Added the list, details, registration and attendance routes. Fixed a catch-all route that was blocking the stylesheets by adding the `nonfile` constraint. |
+| Validation and performance | Added form validation, handling for bad event IDs and URLs, an error boundary, `@key` on lists and filtering only when needed. |
+| Advanced features | Built the Registration Form, session state and Attendance Tracker. |
+| Testing | Ran browser tests of search, editing, registration, session reload, check-in and invalid URLs. |
 
 ### Microsoft Copilot
 
