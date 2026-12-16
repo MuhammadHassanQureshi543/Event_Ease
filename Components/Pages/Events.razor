@@ -1,0 +1,50 @@
+@page "/"
+@page "/events"
+@inject EventService EventStore
+
+<PageTitle>Events</PageTitle>
+
+<h1>Upcoming events</h1>
+
+<input class="form-control mb-3" placeholder="Search by name or location" aria-label="Search events"
+       @bind="_search" @bind:event="oninput" @bind:after="ApplyFilter" />
+
+@if (_visible.Count == 0)
+{
+    <p>No events match your search.</p>
+}
+
+<div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+    @foreach (var item in _visible)
+    {
+        <div class="col" @key="item.Id">
+            <EventCard Event="item" OnSaved="Save" />
+        </div>
+    }
+</div>
+
+@code {
+    private string _search = "";
+    private IReadOnlyList<EventItem> _all = [];
+    private IReadOnlyList<EventItem> _visible = [];
+
+    protected override void OnInitialized() => Reload();
+
+    private void Reload()
+    {
+        _all = EventStore.GetAll();
+        ApplyFilter();
+    }
+
+    // Filter only when the data or search text changes, not on every render.
+    private void ApplyFilter() =>
+        _visible = _all.Where(e =>
+            e.Name.Contains(_search, StringComparison.OrdinalIgnoreCase) ||
+            e.Location.Contains(_search, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    private void Save(EventItem item)
+    {
+        EventStore.Update(item);
+        Reload();
+    }
+}

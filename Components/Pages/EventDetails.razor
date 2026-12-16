@@ -1,0 +1,28 @@
+@page "/events/{Id:int}"
+@inject EventService EventStore
+@inject AttendanceService Attendance
+
+@if (_event is null)
+{
+    <PageTitle>Event not found</PageTitle>
+    <h1>Event not found</h1>
+    <p>There is no event with ID @Id. <a href="events">See all events</a>.</p>
+}
+else
+{
+    <PageTitle>@_event.Name</PageTitle>
+    <h1>@_event.Name</h1>
+    <p>Date: @_event.Date?.ToString("dddd, dd MMMM yyyy")</p>
+    <p>Location: @_event.Location</p>
+    <p>Registered: @Attendance.For(Id).Count</p>
+    <a class="btn btn-success" href="@($"events/{Id}/register")">Register</a>
+    <a class="btn btn-link" href="events">Back to events</a>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private EventItem? _event;
+
+    protected override void OnParametersSet() => _event = EventStore.Find(Id);
+}

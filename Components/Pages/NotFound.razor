@@ -1,0 +1,10 @@
+@page "/{*Path:nonfile}"
+
+<PageTitle>Page not found</PageTitle>
+
+<h1>Page not found</h1>
+<p role="alert">There is nothing at this address. <a href="events">See all events</a>.</p>
+
+@code {
+    [Parameter] public string? Path { get; set; }
+}

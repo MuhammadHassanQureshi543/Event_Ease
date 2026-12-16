@@ -1,0 +1,58 @@
+<div class="card event-card h-100">
+    <div class="card-body">
+        @if (_draft is null)
+        {
+            <h2 class="h5 card-title">@Event.Name</h2>
+            <p class="mb-1">Date: @Event.Date?.ToString("dd MMM yyyy")</p>
+            <p>Location: @Event.Location</p>
+            <a class="btn btn-primary btn-sm" href="@($"events/{Event.Id}")">Details</a>
+            <a class="btn btn-success btn-sm" href="@($"events/{Event.Id}/register")">Register</a>
+            <button class="btn btn-outline-secondary btn-sm" @onclick="StartEdit">Edit</button>
+        }
+        else
+        {
+            @* The preview updates as you type, showing two-way binding. *@
+            <h2 class="h5 card-title">@_draft.Name</h2>
+            <EditForm Model="_draft" OnValidSubmit="SaveAsync">
+                <DataAnnotationsValidator />
+                <label class="form-label w-100">
+                    Name
+                    <input class="form-control" @bind="_draft.Name" @bind:event="oninput" />
+                </label>
+                <ValidationMessage For="() => _draft.Name" />
+                <label class="form-label w-100">
+                    Date
+                    <InputDate class="form-control" @bind-Value="_draft.Date" />
+                </label>
+                <ValidationMessage For="() => _draft.Date" />
+                <label class="form-label w-100">
+                    Location
+                    <InputText class="form-control" @bind-Value="_draft.Location" />
+                </label>
+                <ValidationMessage For="() => _draft.Location" />
+                <div class="mt-2">
+                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                    <button type="button" class="btn btn-link btn-sm" @onclick="Cancel">Cancel</button>
+                </div>
+            </EditForm>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public EventItem Event { get; set; } = default!;
+    [Parameter] public EventCallback<EventItem> OnSaved { get; set; }
+
+    private EventItem? _draft;
+
+    private void StartEdit() => _draft = Event.Copy();
+
+    private void Cancel() => _draft = null;
+
+    private async Task SaveAsync()
+    {
+        var saved = _draft!;
+        _draft = null;
+        await OnSaved.InvokeAsync(saved);
+    }
+}

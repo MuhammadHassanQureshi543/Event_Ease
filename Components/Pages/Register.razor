@@ -1,0 +1,93 @@
+@page "/events/{Id:int}/register"
+@inject EventService EventStore
+@inject AttendanceService Attendance
+@inject UserSession Session
+
+<PageTitle>Register</PageTitle>
+
+@if (_event is null)
+{
+    <h1>Event not found</h1>
+    <p>There is no event with ID @Id. <a href="events">See all events</a>.</p>
+}
+else if (_done)
+{
+    <h1>You're registered</h1>
+    <p role="status">@_form.FullName, your place at @_event.Name is saved.</p>
+    <p><a href="events">Back to events</a></p>
+    <p><a href="attendance">View attendance</a></p>
+}
+else
+{
+    <h1>Register for @_event.Name</h1>
+
+    <EditForm Model="_form" OnValidSubmit="SubmitAsync" style="max-width: 28rem">
+        <DataAnnotationsValidator />
+
+        <label class="form-label w-100">
+            Full name
+            <InputText class="form-control" @bind-Value="_form.FullName" />
+        </label>
+        <ValidationMessage For="() => _form.FullName" />
+
+        <label class="form-label w-100">
+            Email
+            <InputText class="form-control" type="email" @bind-Value="_form.Email" />
+        </label>
+        <ValidationMessage For="() => _form.Email" />
+
+        <label class="form-label w-100">
+            Age
+            <InputNumber class="form-control" @bind-Value="_form.Age" />
+        </label>
+        <ValidationMessage For="() => _form.Age" />
+
+        @if (_error is not null)
+        {
+            <div class="alert alert-warning mt-2" role="alert">@_error</div>
+        }
+
+        <div class="mt-2">
+            <button type="submit" class="btn btn-success">Register</button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private EventItem? _event;
+    private RegistrationForm _form = new();
+    private string? _error;
+    private bool _done;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _event = EventStore.Find(Id);
+        _done = false;
+        _error = null;
+        await Session.LoadAsync();
+        _form = new() { FullName = Session.Current.FullName, Email = Session.Current.Email };
+    }
+
+    private async Task SubmitAsync()
+    {
+        var name = _form.FullName.Trim();
+        var email = _form.Email.Trim();
+
+        if (name.Length < 2)
+        {
+            _error = "Name must be at least 2 characters.";
+            return;
+        }
+
+        if (!Attendance.TryRegister(Id, name, email))
+        {
+            _error = "This email is already registered for this event.";
+            return;
+        }
+
+        await Session.RememberRegistrationAsync(name, email, Id);
+        _done = true;
+    }
+}

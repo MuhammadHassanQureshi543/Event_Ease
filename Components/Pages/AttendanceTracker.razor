@@ -1,0 +1,40 @@
+@page "/attendance"
+@inject EventService EventStore
+@inject AttendanceService Attendance
+
+<PageTitle>Attendance Tracker</PageTitle>
+
+<h1>Attendance Tracker</h1>
+
+@foreach (var item in EventStore.GetAll())
+{
+    var people = Attendance.For(item.Id);
+
+    <section class="mb-4" @key="item.Id">
+        <h2 class="h5">@item.Name</h2>
+        <p>Checked in: @people.Count(p => p.CheckedIn) of @people.Count</p>
+
+        @if (people.Count > 0)
+        {
+            <table class="table table-sm">
+                <thead>
+                    <tr><th>Name</th><th>Email</th><th>Checked in</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var person in people)
+                    {
+                        <tr @key="person.Email">
+                            <td>@person.FullName</td>
+                            <td>@person.Email</td>
+                            <td>
+                                <input type="checkbox" class="form-check-input" checked="@person.CheckedIn"
+                                       aria-label="@($"Check in {person.FullName}")"
+                                       @onchange="e => Attendance.SetCheckedIn(item.Id, person.Email, e.Value is true)" />
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+}
